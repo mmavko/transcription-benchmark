@@ -1,0 +1,18 @@
+# Experiments (content is private / large)
+experiments/2026-03-18-polish-voice-message/
+experiments/2026-03-18-polish-call-recording/
+
+# Audio files (typically large; add explicitly if you want to track small test samples)
+experiments/*/audio/
+
+# Raw API responses can be large — remove this line if you want to track them
+# experiments/*/transcripts/*/raw.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS
+.DS_Store
