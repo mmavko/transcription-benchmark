@@ -75,7 +75,7 @@ Strong multilingual baseline. `gpt-4o-mini-transcribe` is the best default for c
 | API model name | Script provider ID | Price/hr | Diarization | Languages | Notes |
 |---|---|---|---|---|---|
 | `universal-3-pro` | `assemblyai-universal-3-pro` | $0.21 + $0.05 keyterms | +$0.02/hr | 6 only (EN/ES/FR/DE/IT/PT) | Promptable; best English accuracy; **no Polish/Ukrainian** |
-| `universal-2` | `assemblyai-universal-2` | $0.15 | +$0.02/hr | 99+ incl. Polish ✅, Ukrainian ✅ | Best all-round for multilingual |
+| `universal-2` | `assemblyai-universal-2` | $0.15 | +$0.02/hr | 99+ incl. Polish ✅, Ukrainian ✅ | Best all-round for multilingual; **no keyword support** (see notes) |
 
 #### Capabilities
 
@@ -84,8 +84,7 @@ Strong multilingual baseline. `gpt-4o-mini-transcribe` is the best default for c
 | Languages | ✅ 99+ (Universal-2/Whisper) | Polish ✅, Ukrainian ✅ on Universal-2 and Whisper; Universal-3 Pro is English/major languages only |
 | Language detection | ✅ | `language_detection=True` |
 | Diarization | ✅ | `speaker_labels=True`; addon pricing; each speaker needs ≥30s uninterrupted speech |
-| Keywords | ✅ | `word_boost` (up to 1,000 terms, max 6 words each); `boost_param`: low/default/high |
-| Keyterms prompting | ✅ Universal-3 Pro | `keyterms_prompt` list (up to 1,000 terms); +$0.05/hr |
+| Keywords | ⚠️ Universal-3 Pro only | `keyterms_prompt` (up to 1,000 terms, +$0.05/hr). `word_boost` deprecated — has had no effect since early 2026, returns error after 2026-05-11. **Universal-2 has no keyword support.** |
 | Word-level timestamps | ✅ | — |
 | Sentence-level timestamps | ✅ | — |
 | Phone call mode | ✅ | Sentiment analysis, entity detection available |
@@ -94,9 +93,11 @@ Strong multilingual baseline. `gpt-4o-mini-transcribe` is the best default for c
 
 #### Notes
 
-Strong choice for English experiments needing diarization and keywords. For Polish/Ukrainian use Universal-2 or Whisper (not Universal-3 Pro). Free tier (185 hrs/month) makes it cost-free for benchmarking at reasonable volumes.
+Strong choice for English experiments needing diarization and keywords. For Polish/Ukrainian use Universal-2 (no keyword support) or Whisper (not Universal-3 Pro). Free tier (185 hrs/month) makes it cost-free for benchmarking at reasonable volumes.
 
-**Observed issues:** Tends to miss the first few seconds of a recording — opening words may be lost. `word_boost` requires spoken form with no numerals (e.g. `"xDrive twenty"` not `"xDrive20"`). Persistent misrecognition of `doradców` → `wyladców`/`wyradców` on degraded Polish audio.
+**`word_boost` deprecated (2026-05-11):** AssemblyAI notified (2026-04-11) that `word_boost` currently has no effect and will return an error after 2026-05-11. The replacement is `keyterms_prompt`, available on Universal-3 Pro only. Since Universal-3 Pro does not support Polish or Ukrainian, **there is no keyword boosting path for Slavic languages on AssemblyAI**. The script passes `word_boost` for Universal-2 — this must be removed before May 11 to avoid errors. Results from previous Polish experiments that used `word_boost` were already running without keyword effect.
+
+**Observed issues:** Tends to miss the first few seconds of a recording — opening words may be lost. Persistent misrecognition of `doradców` → `wyladców`/`wyradców` on degraded Polish audio.
 
 ---
 
@@ -363,13 +364,53 @@ AWS_VOCABULARY_NAME=my-vocab-name .venv/bin/python scripts/transcribe.py ...
 
 ---
 
+---
+
+### Cohere Transcribe
+
+> **Candidate — not yet tested**
+
+**Status:** Not yet configured. Account needed at cohere.com. API key location TBD.
+**Pricing page:** https://cohere.com/pricing
+**Docs:** https://docs.cohere.com
+**Blog post:** https://cohere.com/blog/transcribe
+**Released:** 2026-03-26
+
+#### Models
+
+| Model ID | Script provider ID | Price | Notes |
+|---|---|---|---|
+| `cohere-transcribe-03-2026` | `cohere-transcribe` (TBD) | Free tier (rate limited); Model Vault: hour-instance pricing | Open-weight Apache 2.0; also self-hostable via HuggingFace |
+
+#### Capabilities
+
+| Feature | Supported | Notes |
+|---|---|---|
+| Languages | ✅ 14 | Polish ✅ — English, French, German, Italian, Spanish, Portuguese, Greek, Dutch, Polish, Mandarin, Japanese, Korean, Vietnamese, Arabic. **No Ukrainian.** |
+| Language detection | ❓ | Not documented |
+| Diarization | ❓ | Not mentioned in launch materials |
+| Keywords / custom vocab | ❓ | Not mentioned in launch materials |
+| Word-level timestamps | ❓ | Not documented |
+| Self-hosting | ✅ | Apache 2.0; downloadable from HuggingFace — no per-minute API cost |
+| Max file size | ❓ | Not documented |
+
+#### Notes
+
+#1 on HuggingFace Open ASR Leaderboard at launch (5.42% WER average), beating Whisper Large v3 and ElevenLabs Scribe v2. 2B-parameter Conformer-based encoder-decoder architecture. Primarily an enterprise-focused model — Cohere's main business is B2B, so API reliability should be good.
+
+Two deployment paths: (1) Cohere API — free tier with rate limits, Model Vault for dedicated instances; (2) self-hosted via HuggingFace — eliminates per-minute cost at the expense of infra setup. Self-hosting is worth considering for high-volume Polish experiments given the open license.
+
+**Priority for next experiment:** Polish accuracy benchmark (compare against Speechmatics and Gladia). Diarization and keyword support unknown — check docs when setting up.
+
+---
+
 ## Capability Matrix (Quick Reference)
 
 | Provider | Polish | Ukrainian | Diarization | Keywords | Phone calls | Approx. price/min |
 |---|---|---|---|---|---|---|
 | OpenAI (mini/standard) | ✅ | ✅ | ❌ | ❌ | — | $0.003–0.006 |
 | OpenAI (diarize model) | ✅ | ✅ | ✅ | ❌ | — | $0.006 |
-| AssemblyAI universal-2 | ✅ | ✅ | ✅ | ✅ | ✅ | ~$0.0025 |
+| AssemblyAI universal-2 | ✅ | ✅ | ✅ | ❌ | ✅ | ~$0.0025 |
 | AssemblyAI universal-3-pro | ❌ | ❌ | ✅ | ✅ | ✅ | ~$0.0035 |
 | Deepgram Nova-3 | ✅ | ✅ | ✅ | ✅ | ✅ | $0.0077–0.0092 |
 | Deepgram Nova-2 | ✅ | ✅ | ✅ | ✅ | ✅ | $0.0058 |
@@ -377,6 +418,7 @@ AWS_VOCABULARY_NAME=my-vocab-name .venv/bin/python scripts/transcribe.py ...
 | Speechmatics enhanced | ✅✅ | ✅✅ | ✅ | ✅ | ✅ | $0.0083 |
 | Speechmatics standard | ✅✅ | ✅✅ | ✅ | ✅ | ✅ | $0.005 |
 | ElevenLabs Scribe v2 | ✅ | ✅ | ✅ | ✅ | — | ~$0.075 |
+| Cohere Transcribe | ✅ | ❌ | ❓ | ❓ | ❓ | free tier / self-hostable |
 | AWS Transcribe (standard) | ✅ | ⚠️ | ✅ | ✅ | ✅ | $0.024 |
 | AWS Transcribe (call analytics) | ❌ | ❌ | ⚠️ stereo only | ✅ | ✅✅ | $0.033 |
 
@@ -388,7 +430,8 @@ AWS_VOCABULARY_NAME=my-vocab-name .venv/bin/python scripts/transcribe.py ...
 
 | Provider | Limit | Unit |
 |---|---|---|
-| AssemblyAI | 1,000 | terms (max 6 words each) |
+| AssemblyAI universal-3-pro | 1,000 | `keyterms_prompt` terms; English/major languages only |
+| AssemblyAI universal-2 | ❌ | No keyword support — `word_boost` deprecated (error after 2026-05-11) |
 | Speechmatics | 1,000 | entries (max 6 words each) |
 | Deepgram Nova-3 | ~500 | **tokens** (character budget, not entry count) |
 | Deepgram Nova-2 | no published limit | entries |

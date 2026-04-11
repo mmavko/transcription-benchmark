@@ -254,10 +254,9 @@ def transcribe_assemblyai(file: Path, language: str | None, diarize: bool, keywo
         if model == "universal-3-pro":
             config_kwargs["keyterms_prompt"] = [kw[0] if isinstance(kw, tuple) else kw for kw in keywords[:100]]
         else:
-            # word_boost requires spoken form — strip numerals from tuples if provided,
-            # otherwise pass as-is (caller should format numerals as words, e.g. "xDrive twenty")
-            config_kwargs["word_boost"] = [kw[0] if isinstance(kw, tuple) else kw for kw in keywords]
-            config_kwargs["boost_param"] = "high"
+            # word_boost deprecated by AssemblyAI (2026-04-11) — has no effect and errors after 2026-05-11.
+            # keyterms_prompt is Universal-3 Pro only. Universal-2 has no keyword support path.
+            print("  ⚠  AssemblyAI Universal-2 does not support keyword boosting (word_boost deprecated; keyterms_prompt is Universal-3 Pro only) — keywords ignored")
 
     config = aai.TranscriptionConfig(**config_kwargs)
 
