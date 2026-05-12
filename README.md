@@ -6,7 +6,7 @@ A system for evaluating transcription API providers across different use cases, 
 
 ## Purpose
 
-Different projects have different transcription needs: language, diarization, keyword spotting, phone call analytics, cost sensitivity. Rather than committing to a single provider, this system lets us run structured experiments and make evidence-based decisions per project.
+Different projects have different transcription needs: language, diarization, keyword spotting, phone call analytics, real-time vs. batch processing, cost sensitivity. Rather than committing to a single provider, this system lets us run structured experiments and make evidence-based decisions per project.
 
 ---
 
@@ -39,6 +39,7 @@ Full detail is in `providers.md`. Summary of why each provider is in scope:
 | Provider | Strengths | Weaknesses |
 |---|---|---|
 | OpenAI Whisper / GPT-4o | Best-in-class multilingual (Polish, Ukrainian), cheap, widely trusted | No native diarization on most models |
+| OpenAI Realtime Whisper | Low-latency streaming transcription via WebRTC/WebSocket | Batch only — streaming-only API, 3× more expensive than batch models |
 | Deepgram Nova-3 | Fast, cheap, strong English + multilingual, diarization + keywords | Less tested on Slavic languages |
 | AssemblyAI | Good diarization, keyword spotting, phone call features | Weak on Polish/Ukrainian (Universal-3 Pro only) |
 | Gladia | Strong multilingual incl. Slavic, diarization, keywords | Pricier than Deepgram/OpenAI |
@@ -146,6 +147,7 @@ When creating a new experiment, use this template for `experiment.md`:
 
 - Languages:
 - Diarization: yes/no
+- Real-time: yes/no — if yes, batch providers are excluded
 - Keywords: yes/no — if yes, list them
 - Special features: (e.g. phone call analytics)
 

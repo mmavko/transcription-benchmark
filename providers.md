@@ -40,6 +40,7 @@ This document is the single source of truth for all transcription provider infor
 | `gpt-4o-transcribe` | `openai-gpt4o-transcribe` | $0.006 | ❌ | Better WER (8.9% vs 10.6%); 100+ languages |
 | `gpt-4o-mini-transcribe` | `openai-gpt4o-mini-transcribe` | $0.003 | ❌ | **Recommended default** — half the cost, similar quality |
 | `gpt-4o-transcribe-diarize` | `openai-gpt4o-transcribe-diarize` | $0.006 | ✅ | Built-in speaker diarization; no prompt param; needs chunking_strategy for >30s audio |
+| `gpt-realtime-whisper` | `openai-gpt-realtime-whisper` (not yet implemented) | $0.017 | ❓ | **Real-time/streaming only** — WebRTC/WebSocket/SIP via `/v1/realtime/transcription_sessions`; not suitable for batch; use for live call transcription |
 
 #### Capabilities
 
@@ -406,21 +407,22 @@ Two deployment paths: (1) Cohere API — free tier with rate limits, Model Vault
 
 ## Capability Matrix (Quick Reference)
 
-| Provider | Polish | Ukrainian | Diarization | Keywords | Phone calls | Approx. price/min |
-|---|---|---|---|---|---|---|
-| OpenAI (mini/standard) | ✅ | ✅ | ❌ | ❌ | — | $0.003–0.006 |
-| OpenAI (diarize model) | ✅ | ✅ | ✅ | ❌ | — | $0.006 |
-| AssemblyAI universal-2 | ✅ | ✅ | ✅ | ❌ | ✅ | ~$0.0025 |
-| AssemblyAI universal-3-pro | ❌ | ❌ | ✅ | ✅ | ✅ | ~$0.0035 |
-| Deepgram Nova-3 | ✅ | ✅ | ✅ | ✅ | ✅ | $0.0077–0.0092 |
-| Deepgram Nova-2 | ✅ | ✅ | ✅ | ✅ | ✅ | $0.0058 |
-| Gladia Solaria-1 | ✅ | ✅ | ✅ | ✅ | ✅ | ~$0.010 |
-| Speechmatics enhanced | ✅✅ | ✅✅ | ✅ | ✅ | ✅ | $0.0083 |
-| Speechmatics standard | ✅✅ | ✅✅ | ✅ | ✅ | ✅ | $0.005 |
-| ElevenLabs Scribe v2 | ✅ | ✅ | ✅ | ✅ | — | ~$0.075 |
-| Cohere Transcribe | ✅ | ❌ | ❓ | ❓ | ❓ | free tier / self-hostable |
-| AWS Transcribe (standard) | ✅ | ⚠️ | ✅ | ✅ | ✅ | $0.024 |
-| AWS Transcribe (call analytics) | ❌ | ❌ | ⚠️ stereo only | ✅ | ✅✅ | $0.033 |
+| Provider | Polish | Ukrainian | Diarization | Keywords | Phone calls | Real-time | Approx. price/min |
+|---|---|---|---|---|---|---|---|
+| OpenAI (mini/standard) | ✅ | ✅ | ❌ | ❌ | — | ❌ | $0.003–0.006 |
+| OpenAI (diarize model) | ✅ | ✅ | ✅ | ❌ | — | ❌ | $0.006 |
+| OpenAI (realtime-whisper) | ✅ | ✅ | ❓ | ❌ | — | ✅ only | $0.017 |
+| AssemblyAI universal-2 | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ~$0.0025 |
+| AssemblyAI universal-3-pro | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ~$0.0035 |
+| Deepgram Nova-3 | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ | $0.0077–0.0092 |
+| Deepgram Nova-2 | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ | $0.0058 |
+| Gladia Solaria-1 | ✅ | ✅ | ✅ | ✅ | ✅ | ❓ | ~$0.010 |
+| Speechmatics enhanced | ✅✅ | ✅✅ | ✅ | ✅ | ✅ | ❓ | $0.0083 |
+| Speechmatics standard | ✅✅ | ✅✅ | ✅ | ✅ | ✅ | ❓ | $0.005 |
+| ElevenLabs Scribe v2 | ✅ | ✅ | ✅ | ✅ | — | ❌ | ~$0.075 |
+| Cohere Transcribe | ✅ | ❌ | ❓ | ❓ | ❓ | ❌ | free tier / self-hostable |
+| AWS Transcribe (standard) | ✅ | ⚠️ | ✅ | ✅ | ✅ | ❌ | $0.024 |
+| AWS Transcribe (call analytics) | ❌ | ❌ | ⚠️ stereo only | ✅ | ✅✅ | ❌ | $0.033 |
 
 ---
 
@@ -477,6 +479,7 @@ Use this decision guide:
 - **Keywords / custom vocab** → Deepgram, AssemblyAI, Speechmatics, AWS (not OpenAI natively)
 - **Cost-sensitive, English** → Deepgram Nova-3 or OpenAI Whisper
 - **Best possible accuracy, Slavic languages** → Speechmatics (benchmark), cross-check with Gladia
+- **Real-time / streaming** → OpenAI Realtime Whisper (only confirmed option; check Deepgram/Gladia/Speechmatics docs for streaming APIs — marked ❓ in matrix)
 
 ---
 
